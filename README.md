@@ -404,9 +404,9 @@ docker run -it --rm -v ~/python_projects:/psp -e "PSP_GIT=true" -e "PSP_PYVER=1.
 - [x] universal installation script
 - [x] profiles support (type of modules, custom init projects, custom files)
 - [x] support SKILLS.md, AGENTS.md and llms.txt files
-- [ ] support update if project exists
+- [x] support update if project exists
+- [ ] TOML configuration file
 - [ ] command line flags support
-- [ ] YAML configuration file
 
 ## Open source
 
