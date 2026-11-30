@@ -866,3 +866,9 @@ pub fn write_toml(path: &Path, doc: &DocumentMut) -> UtilsResult<()> {
     file.write_all(doc.to_string().as_bytes())?;
     Ok(())
 }
+
+// Function to read psp TOML configuration file
+pub fn read_config_file(path: &Path) -> UtilsResult<DocumentMut> {
+    let config_file = read_toml(path);
+    Ok(config_file?)
+}
