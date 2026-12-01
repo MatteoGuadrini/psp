@@ -38,6 +38,7 @@ pub type UtilsResult<T> = Result<T>;
 pub const ARGS: [&str; 4] = ["help", "quick", "simple", "full"];
 pub const TEMPLATES: &str =
     "https://raw.githubusercontent.com/MatteoGuadrini/psp_templates/refs/heads/main";
+pub const CONFIG: &str = "psp.toml";
 const LOGO: &str = "
 ┏━┃┏━━━━┛┏━┃
 ┏━┛━━━━━┃┏━┛
@@ -871,4 +872,15 @@ pub fn write_toml(path: &Path, doc: &DocumentMut) -> UtilsResult<()> {
 pub fn read_config_file(path: &Path) -> UtilsResult<DocumentMut> {
     let config_file = read_toml(path);
     Ok(config_file?)
+}
+
+// Function to check exist psp TOML configuration file
+pub fn exists_config_file() -> bool {
+    let home_var = home_dir();
+    let config = Path::new(home_var.as_str()).join(CONFIG);
+    if config.exists() {
+        true
+    } else {
+        false
+    }
 }
