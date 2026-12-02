@@ -874,13 +874,13 @@ pub fn read_config_file(path: &Path) -> UtilsResult<DocumentMut> {
     Ok(config_file?)
 }
 
-// Function to check exist psp TOML configuration file
-pub fn exists_config_file() -> bool {
+// Function to read psp configuration file
+pub fn read_psp_config() -> UtilsResult<DocumentMut> {
     let home_var = home_dir();
     let config = Path::new(home_var.as_str()).join(CONFIG);
     if config.exists() {
-        true
+        Ok(read_config_file(&config)?)
     } else {
-        false
+        Ok(DocumentMut::new())
     }
 }
