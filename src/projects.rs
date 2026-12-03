@@ -28,11 +28,16 @@ pub fn prj_name() -> ProjectResult<ProjectInfo> {
     let folder_separator = "/";
     #[cfg(target_os = "windows")]
     let folder_separator = "\\";
+    let psp_config = read_psp_config()?;
     let env_name = var("PSP_NAME").ok();
     let env_profile = env_profile();
     let mut name = if let Some(env_name) = env_name {
         info(format!("project name: {env_name}"));
         env_name
+    } else if !&psp_config.is_empty() {
+        let config_name = &psp_config.get("name").unwrap().as_str().unwrap();
+        info(format!("project name: {config_name}"));
+        config_name.to_string()
     } else {
         String::new()
     };
