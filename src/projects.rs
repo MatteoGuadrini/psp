@@ -35,7 +35,7 @@ pub fn prj_name() -> ProjectResult<ProjectInfo> {
         info(format!("project name: {env_name}"));
         env_name
     } else if !&psp_config.is_empty() {
-        let config_name = &psp_config.get("name").unwrap().as_str().unwrap();
+        let config_name = &psp_config["project"].get("name").unwrap().as_str().unwrap();
         info(format!("project name: {config_name}"));
         config_name.to_string()
     } else {
@@ -126,11 +126,16 @@ pub fn prj_git(name: &str, shortcut: &String) -> ProjectResult<GitStatus> {
         }
     }
     // Check environment variable
+    let psp_config = read_psp_config()?;
     let env_git = var("PSP_GIT").unwrap_or("false".to_string()).parse().ok();
     let mut ret = false;
     let confirm = if let Some(true) = env_git {
         info(format!("git enable: {}", env_git.unwrap().to_string()));
         true
+    } else if !&psp_config.is_empty() {
+        let config_git = &psp_config["git"].get("enabled").unwrap().as_bool().unwrap();
+        info(format!("git enable: {config_git}"));
+        config_git.to_owned()
     } else if shortcut == "quick" || shortcut == "full" {
         true
     } else if shortcut == "simple" {
