@@ -100,7 +100,7 @@ fn main() -> ProjectResult<()> {
     delete_log(LOGFILE);
     // Finish a scaffolding process
     info(format!(
-        "python project `{name}` created at `{}`",
+        "Python project `{name}` created at `{}`",
         absolute(root)?.display()
     ));
     // Exit with status

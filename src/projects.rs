@@ -34,8 +34,11 @@ pub fn prj_name() -> ProjectResult<ProjectInfo> {
     let mut name = if let Some(env_name) = env_name {
         info(format!("project name: {env_name}"));
         env_name
-    } else if !&psp_config.is_empty() {
-        let config_name = &psp_config["project"].get("name").unwrap().as_str().unwrap();
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config.get("project").unwrap().get("name").is_none()
+    {
+        let config_name = &psp_config["project"]["name"].as_str().unwrap();
         info(format!("project name: {config_name}"));
         config_name.to_string()
     } else {
@@ -132,7 +135,10 @@ pub fn prj_git(name: &str, shortcut: &String) -> ProjectResult<GitStatus> {
     let confirm = if let Some(true) = env_git {
         info(format!("git enable: {}", env_git.unwrap().to_string()));
         true
-    } else if !&psp_config.is_empty() {
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("git").is_none()
+        && !psp_config.get("git").unwrap().get("enabled").is_none()
+    {
         let config_git = &psp_config["git"].get("enabled").unwrap().as_bool().unwrap();
         info(format!("git enable: {config_git}"));
         config_git.to_owned()
@@ -185,10 +191,22 @@ pub fn prj_test(root: &str, name: &str, shortcut: &String) -> ProjectResult<Test
         }
     }
     // Check environment variable
+    let psp_config = read_psp_config()?;
     let env_test = var("PSP_TEST").unwrap_or("false".to_string()).parse().ok();
     let confirm = if let Some(true) = env_test {
         info(format!("tests enable: {}", env_test.unwrap().to_string()));
         true
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("tests").is_none()
+        && !psp_config.get("tests").unwrap().get("enabled").is_none()
+    {
+        let config_tests = &psp_config["tests"]
+            .get("enabled")
+            .unwrap()
+            .as_bool()
+            .unwrap();
+        info(format!("tests enable: {config_tests}"));
+        config_tests.to_owned()
     } else if !is_none(shortcut) {
         true
     } else {
