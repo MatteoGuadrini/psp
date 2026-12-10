@@ -263,6 +263,7 @@ pub fn prj_venv(name: &str, shortcut: &String) -> ProjectResult<VirtualEnvStatus
         }
     }
     // Check environment variable
+    let psp_config = read_psp_config()?;
     let env_venv = var("PSP_VENV").unwrap_or("false".to_string()).parse().ok();
     let confirm = if let Some(true) = env_venv {
         info(format!(
@@ -270,6 +271,21 @@ pub fn prj_venv(name: &str, shortcut: &String) -> ProjectResult<VirtualEnvStatus
             env_venv.unwrap().to_string()
         ));
         true
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config
+            .get("project")
+            .unwrap()
+            .get("virtualenv")
+            .is_none()
+    {
+        let config_venv = &psp_config["project"]
+            .get("virtualenv")
+            .unwrap()
+            .as_bool()
+            .unwrap();
+        info(format!("virtual environment enable: {config_venv}"));
+        config_venv.to_owned()
     } else if shortcut == "quick" || shortcut == "full" {
         true
     } else if shortcut == "simple" {
