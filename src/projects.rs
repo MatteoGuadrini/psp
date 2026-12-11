@@ -333,13 +333,53 @@ pub fn prj_deps(name: &str, venv: bool, shortcut: &String) -> ProjectResult<Depe
             }
         }
     }
-    // Check environment variableS
-    let env_common_deps = var("PSP_COMMON_DEPS").ok();
+    // Check environment variables
+    let psp_config = read_psp_config()?;
+    let env_common_deps = if !&psp_config.is_empty()
+        && !psp_config.get("dependencies").is_none()
+        && !psp_config
+            .get("dependencies")
+            .unwrap()
+            .get("common")
+            .is_none()
+    {
+        let config_common_deps = &psp_config["dependencies"]
+            .get("common")
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect::<Vec<String>>()
+            .join(" ");
+        Some(config_common_deps.to_owned())
+    } else {
+        var("PSP_COMMON_DEPS").ok()
+    };
     let env_deps = var("PSP_DEPS").ok();
     let env_pm = var("PSP_PACKAGE_MANAGER").ok();
     let deps = if let Some(env_deps) = env_deps {
         info(format!("dependencies: {env_deps}"));
         env_deps
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("dependencies").is_none()
+        && !psp_config
+            .get("dependencies")
+            .unwrap()
+            .get("project")
+            .is_none()
+    {
+        let config_deps = &psp_config["dependencies"]
+            .get("project")
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect::<Vec<String>>()
+            .join(" ");
+        info(format!("dependencies: {config_deps}"));
+        config_deps.to_owned()
     } else if shortcut == "simple" || shortcut == "quick" {
         "No".to_string()
     } else {
