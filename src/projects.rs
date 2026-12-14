@@ -677,10 +677,23 @@ pub fn prj_ci(name: &str, deps: &Vec<String>, shortcut: &String) -> ProjectResul
         "GitLab CI/CD",
         "TravisCI",
     ];
+    // Check environment variable
+    let psp_config = read_psp_config()?;
     let env_ci = var("PSP_CI").ok();
     let ci = if let Some(env_ci) = env_ci {
         info(format!("remote CI provider: {env_ci}"));
         env_ci
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("tests").is_none()
+        && !psp_config
+            .get("tests")
+            .unwrap()
+            .get("ci_provider")
+            .is_none()
+    {
+        let config_ci = &psp_config["tests"]["ci_provider"].as_str().unwrap();
+        info(format!("remote CI provider:: {config_ci}"));
+        config_ci.to_string()
     } else if shortcut == "simple" || shortcut == "quick" {
         "None".to_string()
     } else {
