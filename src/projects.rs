@@ -692,7 +692,7 @@ pub fn prj_ci(name: &str, deps: &Vec<String>, shortcut: &String) -> ProjectResul
             .is_none()
     {
         let config_ci = &psp_config["tests"]["ci_provider"].as_str().unwrap();
-        info(format!("remote CI provider:: {config_ci}"));
+        info(format!("remote CI provider: {config_ci}"));
         config_ci.to_string()
     } else if shortcut == "simple" || shortcut == "quick" {
         "None".to_string()
@@ -803,10 +803,22 @@ pub fn prj_remote(root: &str, name: &str, shortcut: &String) -> ProjectResult<Gi
     let git_remote;
     let options = vec!["None", "GitHub", "GitLab", "Custom"];
     // Check environment variable
+    let psp_config = read_psp_config()?;
     let env_remote = var("PSP_GIT_REMOTE").ok();
     let remote = if let Some(env_remote) = env_remote {
         info(format!("git remote provider: {env_remote}"));
         env_remote
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("git").is_none()
+        && !psp_config
+            .get("git")
+            .unwrap()
+            .get("remote_provider")
+            .is_none()
+    {
+        let config_remote = &psp_config["git"]["remote_provider"].as_str().unwrap();
+        info(format!("git remote provider: {config_remote}"));
+        config_remote.to_string()
     } else if shortcut == "quick" {
         "None".to_string()
     } else {
@@ -819,6 +831,17 @@ pub fn prj_remote(root: &str, name: &str, shortcut: &String) -> ProjectResult<Gi
             let mut git_custom = if let Some(env_git_server) = env_git_server {
                 info(format!("git server: {env_git_server}"));
                 env_git_server
+            } else if !&psp_config.is_empty()
+                && !psp_config.get("git").is_none()
+                && !psp_config
+                    .get("git")
+                    .unwrap()
+                    .get("custom_server")
+                    .is_none()
+            {
+                let config_custom = &psp_config["git"]["custom_server"].as_str().unwrap();
+                info(format!("git server: {config_custom}"));
+                config_custom.to_string()
             } else {
                 String::new()
             };
