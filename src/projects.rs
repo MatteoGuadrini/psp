@@ -1078,11 +1078,19 @@ pub fn prj_tox(
         }
     }
     // Check environment variable
+    let psp_config = read_psp_config()?;
     let env_tox = var("PSP_TOX").unwrap_or("false".to_string()).parse().ok();
     let env_pm = var("PSP_PACKAGE_MANAGER").ok();
     let confirm = if let Some(true) = env_tox {
         info(format!("configure tox: {}", env_tox.unwrap().to_string()));
         true
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config.get("tests").unwrap().get("tox").is_none()
+    {
+        let config_tox = &psp_config["tests"].get("tox").unwrap().as_bool().unwrap();
+        info(format!("configure tox: {config_tox}"));
+        config_tox.to_owned()
     } else if shortcut == "quick" || shortcut == "simple" {
         false
     } else if shortcut == "full" {
