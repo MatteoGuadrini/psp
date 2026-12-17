@@ -1167,11 +1167,19 @@ pub fn prj_docs(root: &str, name: &str, venv: bool, shortcut: &String) -> Projec
     }
     let options = vec!["None", "Sphinx", "MKDocs"];
     // Check environment variable
+    let psp_config = read_psp_config()?;
     let env_docs = var("PSP_DOCS").ok();
     let env_pm = var("PSP_PACKAGE_MANAGER").ok();
     let docs = if let Some(env_docs) = env_docs {
         info(format!("documentation generator: {env_docs}"));
         env_docs
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config.get("project").unwrap().get("docs").is_none()
+    {
+        let config_docs = &psp_config["project"]["docs"].as_str().unwrap();
+        info(format!("documentation generator: {config_docs}"));
+        config_docs.to_string()
     } else if shortcut == "simple" {
         "None".to_string()
     } else {
