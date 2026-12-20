@@ -1325,7 +1325,11 @@ pub fn prj_files(
         true
     } else if !&psp_config.is_empty()
         && !psp_config.get("project").is_none()
-        && !psp_config.get("project").unwrap().get("common_files").is_none()
+        && !psp_config
+            .get("project")
+            .unwrap()
+            .get("common_files")
+            .is_none()
     {
         let config_files = &psp_config["project"]
             .get("common_files")
@@ -1452,10 +1456,18 @@ pub fn prj_license(name: &str, shortcut: &String, author: &String) -> ProjectRes
         "Gnu Public License",
     ];
     // Check environment variable
+    let psp_config = read_psp_config()?;
     let env_license = var("PSP_LICENSE").ok();
     let license = if let Some(env_license) = env_license {
         info(format!("license: {env_license}"));
         env_license
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config.get("project").unwrap().get("license").is_none()
+    {
+        let config_license = &psp_config["project"]["license"].as_str().unwrap();
+        info(format!("license: {config_license}"));
+        config_license.to_string()
     } else if shortcut == "simple" {
         "None".to_string()
     } else {
