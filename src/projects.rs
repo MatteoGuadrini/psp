@@ -1527,6 +1527,7 @@ pub fn prj_pypi(root: &str, venv: bool, shortcut: &String) -> ProjectResult<PyPi
         }
     }
     // Check environment variable
+    let psp_config = read_psp_config()?;
     let env_pypi = var("PSP_PYPI").unwrap_or("false".to_string()).parse().ok();
     let env_pm = var("PSP_PACKAGE_MANAGER").ok();
     let mut ret = false;
@@ -1536,6 +1537,21 @@ pub fn prj_pypi(root: &str, venv: bool, shortcut: &String) -> ProjectResult<PyPi
             env_pypi.unwrap().to_string()
         ));
         true
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("dependencies").is_none()
+        && !psp_config
+            .get("dependencies")
+            .unwrap()
+            .get("build_publish")
+            .is_none()
+    {
+        let config_build = &psp_config["dependencies"]
+            .get("build_publish")
+            .unwrap()
+            .as_bool()
+            .unwrap();
+        info(format!("install publish packages: {config_build}"));
+        config_build.to_owned()
     } else if shortcut == "quick" || shortcut == "full" {
         true
     } else if shortcut == "simple" {
