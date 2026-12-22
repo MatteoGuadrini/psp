@@ -1607,6 +1607,7 @@ pub fn prj_container(root: &str, name: &str, shortcut: &String) -> ProjectResult
     }
     // Check environment variable
     let ret;
+    let psp_config = read_psp_config()?;
     let env_container = var("PSP_CONTAINER")
         .unwrap_or("false".to_string())
         .parse()
@@ -1617,6 +1618,21 @@ pub fn prj_container(root: &str, name: &str, shortcut: &String) -> ProjectResult
             env_container.unwrap().to_string()
         ));
         true
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config
+            .get("project")
+            .unwrap()
+            .get("container")
+            .is_none()
+    {
+        let config_container = &psp_config["project"]
+            .get("container")
+            .unwrap()
+            .as_bool()
+            .unwrap();
+        info(format!("create container files: {config_container}"));
+        config_container.to_owned()
     } else if shortcut == "quick" || shortcut == "full" {
         true
     } else if shortcut == "simple" {
