@@ -1791,6 +1791,7 @@ pub fn prj_ai(root: &str, name: &str, shortcut: &String) -> ProjectResult<AIStat
     }
     // Check environment variable
     let ret;
+    let psp_config = read_psp_config()?;
     let env_container = var("PSP_AI").unwrap_or("false".to_string()).parse().ok();
     let confirm = if let Some(true) = env_container {
         info(format!(
@@ -1798,6 +1799,13 @@ pub fn prj_ai(root: &str, name: &str, shortcut: &String) -> ProjectResult<AIStat
             env_container.unwrap().to_string()
         ));
         true
+    } else if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config.get("project").unwrap().get("ai").is_none()
+    {
+        let config_ai = &psp_config["project"].get("ai").unwrap().as_bool().unwrap();
+        info(format!("create AI files: {config_ai}"));
+        config_ai.to_owned()
     } else if shortcut == "quick" || shortcut == "full" {
         true
     } else if shortcut == "simple" {
