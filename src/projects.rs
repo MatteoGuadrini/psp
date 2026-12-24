@@ -357,7 +357,23 @@ pub fn prj_deps(name: &str, venv: bool, shortcut: &String) -> ProjectResult<Depe
         var("PSP_COMMON_DEPS").ok()
     };
     let env_deps = var("PSP_DEPS").ok();
-    let env_pm = var("PSP_PACKAGE_MANAGER").ok();
+    let env_pm = if !&psp_config.is_empty()
+        && !psp_config.get("dependencies").is_none()
+        && !psp_config
+            .get("dependencies")
+            .unwrap()
+            .get("manager")
+            .is_none()
+    {
+        Some(
+            psp_config["dependencies"]["manager"]
+                .as_str()
+                .unwrap()
+                .to_string(),
+        )
+    } else {
+        var("PSP_PACKAGE_MANAGER").ok()
+    };
     let deps = if let Some(env_deps) = env_deps {
         info(format!("dependencies: {env_deps}"));
         env_deps
@@ -1080,7 +1096,23 @@ pub fn prj_tox(
     // Check environment variable
     let psp_config = read_psp_config()?;
     let env_tox = var("PSP_TOX").unwrap_or("false".to_string()).parse().ok();
-    let env_pm = var("PSP_PACKAGE_MANAGER").ok();
+    let env_pm = if !&psp_config.is_empty()
+        && !psp_config.get("dependencies").is_none()
+        && !psp_config
+            .get("dependencies")
+            .unwrap()
+            .get("manager")
+            .is_none()
+    {
+        Some(
+            psp_config["dependencies"]["manager"]
+                .as_str()
+                .unwrap()
+                .to_string(),
+        )
+    } else {
+        var("PSP_PACKAGE_MANAGER").ok()
+    };
     let confirm = if let Some(true) = env_tox {
         info(format!("configure tox: {}", env_tox.unwrap().to_string()));
         true
@@ -1169,7 +1201,23 @@ pub fn prj_docs(root: &str, name: &str, venv: bool, shortcut: &String) -> Projec
     // Check environment variable
     let psp_config = read_psp_config()?;
     let env_docs = var("PSP_DOCS").ok();
-    let env_pm = var("PSP_PACKAGE_MANAGER").ok();
+    let env_pm = if !&psp_config.is_empty()
+        && !psp_config.get("dependencies").is_none()
+        && !psp_config
+            .get("dependencies")
+            .unwrap()
+            .get("manager")
+            .is_none()
+    {
+        Some(
+            psp_config["dependencies"]["manager"]
+                .as_str()
+                .unwrap()
+                .to_string(),
+        )
+    } else {
+        var("PSP_PACKAGE_MANAGER").ok()
+    };
     let docs = if let Some(env_docs) = env_docs {
         info(format!("documentation generator: {env_docs}"));
         env_docs
@@ -1529,7 +1577,23 @@ pub fn prj_pypi(root: &str, venv: bool, shortcut: &String) -> ProjectResult<PyPi
     // Check environment variable
     let psp_config = read_psp_config()?;
     let env_pypi = var("PSP_PYPI").unwrap_or("false".to_string()).parse().ok();
-    let env_pm = var("PSP_PACKAGE_MANAGER").ok();
+    let env_pm = if !&psp_config.is_empty()
+        && !psp_config.get("dependencies").is_none()
+        && !psp_config
+            .get("dependencies")
+            .unwrap()
+            .get("manager")
+            .is_none()
+    {
+        Some(
+            psp_config["dependencies"]["manager"]
+                .as_str()
+                .unwrap()
+                .to_string(),
+        )
+    } else {
+        var("PSP_PACKAGE_MANAGER").ok()
+    };
     let mut ret = false;
     let confirm = if let Some(true) = env_pypi {
         info(format!(
