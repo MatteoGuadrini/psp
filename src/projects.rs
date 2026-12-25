@@ -876,7 +876,14 @@ pub fn prj_remote(root: &str, name: &str, shortcut: &String) -> ProjectResult<Gi
             git_remote = remote.to_owned().to_lowercase().replace(" ", "") + ".com";
         }
         // Check environment variable
-        let env_git_user = var("PSP_GIT_USER").ok();
+        let env_git_user = if !&psp_config.is_empty()
+            && !psp_config.get("git").is_none()
+            && !psp_config.get("git").unwrap().get("user").is_none()
+        {
+            Some(psp_config["git"]["user"].as_str().unwrap().to_string())
+        } else {
+            var("PSP_GIT_USER").ok()
+        };
         // Username of remote git service
         let mut username = if let Some(env_git_user) = env_git_user {
             info(format!("git username: {env_git_user}"));
