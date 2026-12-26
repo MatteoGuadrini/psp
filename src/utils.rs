@@ -626,7 +626,19 @@ fn env_psplog() -> bool {
 // Function to get template path
 fn env_psptemplatepath() -> String {
     // Check the template path variable
-    let env_psptemplatepath = var("PSP_TEMPLATES").ok();
+    let psp_config = read_psp_config().unwrap();
+    let env_psptemplatepath = if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config
+            .get("project")
+            .unwrap()
+            .get("templates")
+            .is_none()
+    {
+        var("PSP_TEMPLATES").ok()
+    } else {
+        None
+    };
     let templates = if let Some(t) = env_psptemplatepath {
         t
     } else {
