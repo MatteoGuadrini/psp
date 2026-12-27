@@ -291,8 +291,19 @@ pub fn create_from_profile(profile: Profile, path: &Path, name: String, content:
 // Function to get profile value
 pub fn env_profile() -> String {
     // Check the profile variable
-    let env_profile = var("PSP_PROFILE").ok();
-    let profile = if let Some(p) = env_profile {
+    let psp_config = read_psp_config().unwrap();
+    let env_psppspprofile = if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config.get("project").unwrap().get("profile").is_none()
+    {
+        let config_profile = &psp_config["project"]["profile"].as_str().unwrap();
+        Some(config_profile.to_string())
+    } else if let Ok(t) = var("PSP_PROFILE") {
+        Some(t)
+    } else {
+        None
+    };
+    let profile = if let Some(p) = env_psppspprofile {
         p
     } else {
         "package".to_string()
@@ -635,7 +646,10 @@ fn env_psptemplatepath() -> String {
             .get("templates")
             .is_none()
     {
-        var("PSP_TEMPLATES").ok()
+        let config_templates = &psp_config["project"]["templates"].as_str().unwrap();
+        Some(config_templates.to_string())
+    } else if let Ok(t) = var("PSP_TEMPLATES") {
+        Some(t)
     } else {
         None
     };
