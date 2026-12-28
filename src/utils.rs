@@ -630,8 +630,19 @@ pub fn env_pybuild() -> String {
 // Function to get update log
 fn env_psplog() -> bool {
     // Check the update log
-    let env_psplog = var("PSP_LOG").unwrap_or("false".to_string()).parse().ok();
-    env_psplog.unwrap()
+    let psp_config = read_psp_config().unwrap();
+    let env_psplog = if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config.get("project").unwrap().get("log").is_none()
+    {
+        let config_log = &psp_config["project"].get("log").unwrap().as_bool().unwrap();
+        config_log.to_owned()
+    } else if let Ok(t) = var("PSP_LOG") {
+        t.parse().unwrap_or(false)
+    } else {
+        false
+    };
+    env_psplog
 }
 
 // Function to get template path
