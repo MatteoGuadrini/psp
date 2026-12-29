@@ -675,7 +675,16 @@ fn env_psptemplatepath() -> String {
 // Function to cache templates on local disk
 pub fn env_pspcache() -> bool {
     // Check the cache variable
-    let env_cache = var("PSP_CACHE").unwrap_or("false".to_string()).parse().ok();
+    let psp_config = read_psp_config().unwrap();
+    let env_cache = if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config.get("project").unwrap().get("cache").is_none()
+    {
+        let config_cache = &psp_config["project"]["cache"].as_str().unwrap();
+        Some(config_cache.to_string().parse().unwrap_or(false))
+    } else {
+        var("PSP_CACHE").unwrap_or("false".to_string()).parse().ok()
+    };
     if env_cache.unwrap() {
         true
     } else {
