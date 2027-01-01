@@ -589,7 +589,18 @@ pub fn make_command(
 // Function to get a project version
 pub fn env_pyversion() -> String {
     // Check the version of a Python project
-    let env_version = var("PSP_PYVER").ok();
+    let psp_config = read_psp_config().unwrap();
+    let env_version = if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config.get("project").unwrap().get("version").is_none()
+    {
+        let config_templates = &psp_config["project"]["version"].as_str().unwrap();
+        Some(config_templates.to_string())
+    } else if let Ok(t) = var("PSP_PYVER") {
+        Some(t)
+    } else {
+        None
+    };
     let version = if let Some(ver) = env_version {
         ver
     } else {
