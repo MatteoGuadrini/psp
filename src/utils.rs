@@ -612,7 +612,18 @@ pub fn env_pyversion() -> String {
 // Function to get the author
 pub fn env_pyauthor() -> (String, String) {
     // Check the author of a Python project
-    let env_pyauthor = var("PSP_PYAUTHOR").ok();
+    let psp_config = read_psp_config().unwrap();
+    let env_pyauthor = if !&psp_config.is_empty()
+        && !psp_config.get("project").is_none()
+        && !psp_config.get("project").unwrap().get("author").is_none()
+    {
+        let config_templates = &psp_config["project"]["author"].as_str().unwrap();
+        Some(config_templates.to_string())
+    } else if let Ok(t) = var("PSP_PYAUTHOR") {
+        Some(t)
+    } else {
+        None
+    };
     let pyauthor = if let Some(author) = env_pyauthor {
         author
     } else {
